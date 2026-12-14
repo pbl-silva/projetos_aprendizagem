@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -22,6 +23,7 @@ public final class BrasilApiMarketRatesProvider implements MarketRatesProvider {
     private final JsonMapper json;
     private final MarketRatesProperties properties;
 
+    @Autowired
     public BrasilApiMarketRatesProvider(JsonMapper json, MarketRatesProperties properties) {
         this(HttpClient.newBuilder().connectTimeout(properties.connectTimeout()).build(), json, properties);
     }

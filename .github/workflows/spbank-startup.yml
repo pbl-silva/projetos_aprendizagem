@@ -1,0 +1,61 @@
+name: SPBank startup and tests
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "spbank/spbank-backend/**"
+      - ".github/workflows/spbank-startup.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "spbank/spbank-backend/**"
+      - ".github/workflows/spbank-startup.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-only
+          MYSQL_DATABASE: spbank_startup_ci
+          MYSQL_USER: spbank_ci
+          MYSQL_PASSWORD: ci-test-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=15
+    env:
+      SPBANK_STARTUP_DB_URL: jdbc:mysql://127.0.0.1:3306/spbank_startup_ci?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC
+      SPBANK_STARTUP_DB_USER: spbank_ci
+      SPBANK_STARTUP_DB_PASSWORD: ci-test-only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: spbank/spbank-backend/pom.xml
+      - name: Run regression and startup tests
+        working-directory: spbank/spbank-backend
+        run: bash ./mvnw -B verify
+      - name: Verify startup test was executed
+        working-directory: spbank/spbank-backend
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          report = ET.parse("target/surefire-reports/TEST-br.com.spbank.SpbankStartupTest.xml").getroot()
+          assert int(report.attrib["tests"]) > 0
+          assert all(int(report.attrib[k]) == 0 for k in ("failures", "errors", "skipped"))
+          PY

@@ -10,6 +10,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -20,6 +21,7 @@ public final class ViaCepPostalCodeProvider implements PostalCodeProvider {
     private final JsonMapper json;
     private final PostalCodeProperties properties;
 
+    @Autowired
     public ViaCepPostalCodeProvider(JsonMapper json, PostalCodeProperties properties) {
         this(HttpClient.newBuilder().connectTimeout(properties.connectTimeout()).build(), json, properties);
     }

@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequestMapping("/api/v1/address")
-public final class PostalCodeController {
+public class PostalCodeController {
     private final PostalCodeLookupService postalCodes;
 
     public PostalCodeController(PostalCodeLookupService postalCodes) {
